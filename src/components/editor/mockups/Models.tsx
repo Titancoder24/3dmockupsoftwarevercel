@@ -230,70 +230,19 @@ const BROWSER_SPECS: Record<string, BrowserSpec> = {
     'code-window-dark': { width: 6.0, height: 4.0, depth: 0.04, cornerRadius: 0.05, headerHeight: 0.25, trafficLights: true, addressBar: false, style: 'chrome', theme: 'dark' },
 };
 
-// --- Tablet Specs ---
-interface TabletSpec {
-    size: [number, number, number];
-    cornerRadius: number;
-    screenWidth: number;
-    screenHeight: number;
-    bezelWidth: number;
-    edgeStyle: 'flat';
-    hasFaceID: boolean;
-    hasTouchIDButton: boolean;
-    cameraEdge: 'portrait-top' | 'landscape-top';
-    defaultOrientation: 'portrait' | 'landscape';
-}
 
 
 
-// --- Watch Specs ---
-interface WatchSpec {
-    caseWidth: number;
-    caseHeight: number;
-    caseDepth: number;
-    cornerRadius: number;
-    screenWidth: number;
-    screenHeight: number;
-    screenCornerRadius: number;
-    bezelWidth: number;
-    hasRaisedRim: boolean;
-    hasActionButton: boolean;
-    displayCurve: 'flat' | 'curved-edges';
-    crownSide: 'right';
-    caseMaterial: 'aluminum' | 'titanium';
-}
 
 
 
-// --- Billboard Specs ---
-interface BillboardSpec {
-    type: 'highway' | 'street-poster' | 'digital-led' | 'pylon-totem';
-    displayWidth: number;
-    displayHeight: number;
-    frameThickness: number;
-    frameColor: string;
-    supportType: 'two-poles' | 'single-pole' | 'base-mount';
-    poleHeight: number;
-    poleRadius: number;
-    isBacklit: boolean;
-    hasGround: boolean;
-    emissiveIntensity: number;
-}
 
 
 
-// --- Signage Specs ---
-interface SignageSpec {
-    type: 'shop-front' | 'shop-window' | 'a-frame' | 'hanging-blade';
-    displayWidth: number;
-    displayHeight: number;
-    depth: number;
-    frameColor: string;
-    mountType: 'wall-top' | 'window' | 'ground' | 'wall-side';
-    isLightbox: boolean;
-    hasWall: boolean;
-    hasGround: boolean;
-}
+
+
+
+
 
 
 
@@ -335,7 +284,7 @@ const createNotchShape = (w: number, h: number, r: number) => {
     return s;
 }
 
-const createDynamicIslandShape = (w: number, _h: number, r: number) => {
+const createDynamicIslandShape = (w: number, r: number) => {
     const s = new THREE.Shape();
     // Use slightly larger radii for smoother pill shape
     s.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false);
@@ -343,8 +292,8 @@ const createDynamicIslandShape = (w: number, _h: number, r: number) => {
     return s;
 }
 
-const createPillIslandShape = (w: number, _h: number, r: number) => {
-    return createDynamicIslandShape(w, h, r);
+const createPillIslandShape = (w: number, r: number) => {
+    return createDynamicIslandShape(w, r);
 }
 
 const FitToScreen = (tex: THREE.Texture, screenAspect: number) => {
@@ -657,8 +606,8 @@ const PhoneContent: React.FC<MockupProps> = ({ id = 'iphone-15-pro', color = '#1
                     <mesh castShadow={false} receiveShadow={false}>
                         <shapeGeometry args={[
                             spec.screenType === 'pill-island'
-                                ? createPillIslandShape(spec.notchWidth, spec.notchHeight, spec.notchHeight / 2)
-                                : createDynamicIslandShape(spec.notchWidth, spec.notchHeight, spec.notchHeight / 2)
+                                ? createPillIslandShape(spec.notchWidth, spec.notchRadius)
+                                : createDynamicIslandShape(spec.notchWidth, spec.notchRadius)
                         ]} />
                         <meshStandardMaterial color="#000" metalness={0.1} roughness={0.5} />
                     </mesh>
@@ -910,7 +859,7 @@ const SingleBrowserWindow = ({ spec, mediaUrl, mediaType, isClay, color }: { spe
 };
 
 
-const BrowserContent: React.FC<MockupProps> = ({ id = 'browser-safari-light', color = '#f5f5f7', mediaUrl, mediaType = 'image', isMoving, animationType, isClay, _logoUrl }) => {
+const BrowserContent: React.FC<MockupProps> = ({ id = 'browser-safari-light', color = '#f5f5f7', mediaUrl, mediaType = 'image', isMoving, animationType, isClay }) => {
     const group = useRef<THREE.Group>(null);
 
     const spec = useMemo(() => {
