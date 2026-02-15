@@ -1,8 +1,8 @@
 
-import React, { Suspense } from 'react'
+import React, { Suspense, useRef, useCallback } from 'react'
 import { Canvas, useThree, useFrame } from '@react-three/fiber'
-import { OrbitControls, Stage, Environment, ContactShadows, Text, Center, PivotControls } from '@react-three/drei'
-import { PhoneMockup, LaptopMockup } from './mockups/Models'
+import { OrbitControls, Environment, ContactShadows, Text, PivotControls, MeshReflectorMaterial, Sparkles, Stars, Cloud, PerspectiveCamera } from '@react-three/drei'
+import { PhoneMockup, LaptopMockup, DesktopMockup, TabletMockup, WatchMockup, BillboardMockup, SignageMockup, BrowserMockup } from './mockups/Models'
 import * as THREE from 'three'
 
 interface TextLayer {
@@ -12,10 +12,15 @@ interface TextLayer {
     fontSize: number
     color: string
     position: [number, number, number]
+    letterSpacing?: number
+    lineHeight?: number
+    textAlign?: 'left' | 'center' | 'right'
+    opacity?: number
+    maxWidth?: number
 }
 
 interface SceneProps {
-    deviceType: 'phone' | 'laptop' | 'tablet' | 'watch' | 'custom'
+    deviceType: 'phone' | 'laptop' | 'desktop' | 'tablet' | 'watch' | 'billboard' | 'signage' | 'browser' | 'custom'
     mockupColor: string
     backgroundColor: string
     isMoving: boolean
@@ -30,6 +35,12 @@ interface SceneProps {
     activeTextId: string | null
     onUpdateTextLayer: (id: string, updates: Partial<TextLayer>) => void
     deviceId?: string
+    // Pro Features
+    environmentPreset?: string
+    showReflections?: boolean
+    atmosphericEffect?: string
+    showBloom?: boolean
+    backgroundType?: string
 }
 
 const CameraController: React.FC<{ zoom: number }> = ({ zoom }) => {
@@ -42,6 +53,74 @@ const CameraController: React.FC<{ zoom: number }> = ({ zoom }) => {
     })
 
     return null
+}
+
+const DraggableTextLayer = ({
+    layer,
+    isActive,
+    onUpdate,
+    onActivate
+}: {
+    layer: TextLayer
+    isActive: boolean
+    onUpdate: (id: string, updates: Partial<TextLayer>) => void
+    onActivate: (id: string) => void
+}) => {
+    const dragGroup = useRef<THREE.Group>(null)
+
+    const handleDragEnd = useCallback(() => {
+        if (!dragGroup.current) return
+
+        // Get final world position
+        const worldPos = new THREE.Vector3()
+        dragGroup.current.getWorldPosition(worldPos)
+
+        onUpdate(layer.id, {
+            position: [worldPos.x, worldPos.y, worldPos.z]
+        })
+    }, [layer.id, onUpdate])
+
+    const textContent = (
+        <group ref={dragGroup}>
+            <Text
+                fontSize={layer.fontSize}
+                color={layer.color}
+                font={layer.font}
+                anchorX="center"
+                anchorY="middle"
+                letterSpacing={layer.letterSpacing ?? 0}
+                lineHeight={layer.lineHeight ?? 1}
+                textAlign={layer.textAlign ?? 'center'}
+                fillOpacity={layer.opacity ?? 1}
+                maxWidth={layer.maxWidth ?? 3}
+                depthOffset={-1}
+                onPointerDown={(e) => {
+                    e.stopPropagation()
+                    onActivate(layer.id)
+                }}
+            >
+                {layer.text}
+            </Text>
+        </group>
+    )
+
+    return (
+        <group position={layer.position}>
+            {isActive ? (
+                <PivotControls
+                    key={layer.id + JSON.stringify(layer.position)}
+                    depthTest={false}
+                    anchor={[0, 0, 0]}
+                    scale={0.8}
+                    onDragEnd={handleDragEnd}
+                >
+                    {textContent}
+                </PivotControls>
+            ) : (
+                textContent
+            )}
+        </group>
+    )
 }
 
 const SceneContent: React.FC<SceneProps & { sceneGroup: React.RefObject<THREE.Group | null> }> = ({
@@ -59,6 +138,11 @@ const SceneContent: React.FC<SceneProps & { sceneGroup: React.RefObject<THREE.Gr
     onUpdateTextLayer,
     sceneGroup,
     deviceId,
+    // Pro Features Destructured
+    environmentPreset = 'city',
+    showReflections = false,
+    atmosphericEffect = 'none',
+    showBloom = false
 }) => {
     useFrame(() => {
         if (!sceneGroup.current || !isMoving || animationType !== 'spin') return
@@ -67,102 +151,188 @@ const SceneContent: React.FC<SceneProps & { sceneGroup: React.RefObject<THREE.Gr
 
     return (
         <Suspense fallback={null}>
-            <Center>
-                <Stage environment="city" intensity={0.6} adjustCamera={false}>
-                    <group ref={sceneGroup} rotation={rotation}>
-                        {/* Device Mockups */}
-                        {deviceType === 'phone' && (
-                            <PhoneMockup
-                                id={deviceId}
-                                color={mockupColor}
-                                isMoving={isMoving && animationType !== 'spin'}
-                                animationType={animationType}
-                                mediaUrl={mediaUrl}
-                                mediaType={mediaType}
-                                isClay={isClay}
-                                logoUrl={logoUrl}
-                            />
-                        )}
-                        {deviceType === 'laptop' && (
-                            <LaptopMockup
-                                color={mockupColor}
-                                isMoving={isMoving && animationType !== 'spin'}
-                                animationType={animationType}
-                                mediaUrl={mediaUrl}
-                                mediaType={mediaType}
-                                isClay={isClay}
-                                logoUrl={logoUrl}
-                            />
-                        )}
+            <group ref={sceneGroup} rotation={rotation}>
 
-                        {deviceType !== 'phone' && deviceType !== 'laptop' && deviceType !== 'custom' && (
-                            <mesh castShadow receiveShadow>
-                                <boxGeometry args={[2, 2, 2]} />
-                                <meshStandardMaterial color={mockupColor} metalness={0.5} roughness={0.5} />
-                            </mesh>
-                        )}
+                {/* Device Mockups */}
+                {deviceType === 'phone' && (
+                    <PhoneMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
+                {deviceType === 'laptop' && (
+                    <LaptopMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
 
+                {deviceType === 'desktop' && (
+                    <DesktopMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
+                {deviceType === 'tablet' && (
+                    <TabletMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
+                {deviceType === 'watch' && (
+                    <WatchMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
+                {deviceType === 'billboard' && (
+                    <BillboardMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
+                {deviceType === 'signage' && (
+                    <SignageMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
+                {deviceType === 'browser' && (
+                    <BrowserMockup
+                        id={deviceId}
+                        color={mockupColor}
+                        isMoving={isMoving && animationType !== 'spin'}
+                        animationType={animationType}
+                        mediaUrl={mediaUrl}
+                        mediaType={mediaType}
+                        isClay={isClay}
+                        logoUrl={logoUrl}
+                    />
+                )}
 
-                        {/* Text Layers with Interactive Positioning */}
-                        {textLayers.map((layer) => {
-                            const isActive = layer.id === activeTextId
-                            const content = (
-                                <Text
-                                    key={layer.id}
-                                    position={isActive ? [0, 0, 0] : layer.position}
-                                    fontSize={layer.fontSize}
-                                    color={layer.color}
-                                    font={layer.font}
-                                    anchorX="center"
-                                    anchorY="middle"
-                                    depthOffset={-1}
-                                    onPointerDown={(e) => {
-                                        e.stopPropagation()
-                                        onUpdateTextLayer(layer.id, {})
-                                    }}
-                                >
-                                    {layer.text}
-                                </Text>
-                            )
+                {/* Text Layers with Interactive Positioning */}
+                {textLayers.map((layer) => (
+                    <DraggableTextLayer
+                        key={layer.id}
+                        layer={layer}
+                        isActive={layer.id === activeTextId}
+                        onUpdate={onUpdateTextLayer}
+                        onActivate={(id) => onUpdateTextLayer(id, {})}
+                    />
+                ))}
+            </group>
 
-                            if (isActive) {
-                                return (
-                                    <PivotControls
-                                        key={layer.id}
-                                        depthTest={false}
-                                        anchor={[0, 0, 0]}
-                                        scale={0.75}
-                                        activeAxes={[true, true, true]}
-                                        onDrag={(l) => {
-                                            const position = new THREE.Vector3()
-                                            position.setFromMatrixPosition(l)
-                                            onUpdateTextLayer(layer.id, {
-                                                position: [position.x, position.y, position.z]
-                                            })
-                                        }}
-                                    >
-                                        <group position={layer.position}>
-                                            {content}
-                                        </group>
-                                    </PivotControls>
-                                )
-                            }
+            {showReflections ? (
+                <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]}>
+                    <planeGeometry args={[50, 50]} />
+                    <MeshReflectorMaterial
+                        blur={[300, 100]}
+                        resolution={2048}
+                        mixBlur={1}
+                        mixStrength={40}
+                        roughness={1}
+                        depthScale={1.2}
+                        minDepthThreshold={0.4}
+                        maxDepthThreshold={1.4}
+                        color="#101010"
+                        metalness={0.5}
+                    />
+                </mesh>
+            ) : (
+                <ContactShadows
+                    position={[0, -2, 0]}
+                    opacity={0.5}
+                    scale={20}
+                    blur={2.5}
+                    far={4.5}
+                />
+            )}
 
-                            return content
-                        })}
-                    </group>
-                </Stage>
-            </Center>
+            {/* --- ATMOSPHERIC MICRO-ANIMATIONS (20 VARIANTS) --- */}
 
-            <ContactShadows
-                position={[0, -2, 0]}
-                opacity={0.5}
-                scale={20}
-                blur={2.5}
-                far={4.5}
-            />
-            <Environment preset="city" />
-        </Suspense>
+            {atmosphericEffect === 'dust-simple' && <Sparkles count={150} scale={12} size={3} speed={0.4} opacity={0.6} color="#ffffff" />}
+            {atmosphericEffect === 'dust-gold' && <Sparkles count={100} scale={10} size={5} speed={0.2} opacity={0.8} color="#FFD700" noise={0.5} />}
+            {atmosphericEffect === 'fireflies' && <Sparkles count={60} scale={10} size={6} speed={2} opacity={1} color="#eab308" noise={1} />}
+            {atmosphericEffect === 'stars-static' && <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={0.5} />}
+            {atmosphericEffect === 'stars-twinkle' && <Sparkles count={800} scale={20} size={2} speed={0.8} opacity={0.8} color="#ffffff" noise={0.2} />}
+
+            {atmosphericEffect === 'snow' && <Sparkles count={400} scale={[15, 15, 15]} size={4} speed={0.9} opacity={0.8} color="#ffffff" noise={0.1} />}
+            {atmosphericEffect === 'rain-blue' && <Sparkles count={500} scale={[10, 10, 10]} size={2} speed={3} opacity={0.4} color="#60a5fa" noise={0} />}
+            {atmosphericEffect === 'drizzle' && <Sparkles count={200} scale={[10, 10, 10]} size={1} speed={1.5} opacity={0.3} color="#93c5fd" noise={0} />}
+
+            {atmosphericEffect === 'embers' && <Sparkles count={150} scale={8} size={6} speed={1.5} opacity={0.8} color="#f97316" noise={0.8} />}
+            {atmosphericEffect === 'ash' && <Sparkles count={200} scale={10} size={3} speed={0.5} opacity={0.6} color="#9ca3af" noise={0.5} />}
+
+            {atmosphericEffect === 'bubbles' && <Sparkles count={50} scale={8} size={15} speed={0.6} opacity={0.3} color="#22d3ee" noise={0.3} />}
+            {atmosphericEffect === 'pollen' && <Sparkles count={300} scale={12} size={2} speed={0.4} opacity={0.5} color="#facc15" noise={0.6} />}
+            {atmosphericEffect === 'confetti' && <Sparkles count={150} scale={10} size={8} speed={1.2} opacity={1} color="#ec4899" noise={1} />}
+
+            {atmosphericEffect === 'magic-purple' && <Sparkles count={120} scale={10} size={6} speed={0.8} opacity={0.7} color="#a855f7" noise={0.5} />}
+            {atmosphericEffect === 'magic-cyan' && <Sparkles count={120} scale={10} size={6} speed={0.8} opacity={0.7} color="#06b6d4" noise={0.5} />}
+            {atmosphericEffect === 'digital-green' && <Sparkles count={300} scale={10} size={2} speed={2} opacity={0.9} color="#22c55e" noise={0} />}
+
+            {atmosphericEffect === 'fog-white' && <Cloud opacity={0.3} speed={0.2} width={10} depth={1.5} segments={20} color="#ffffff" position={[0, -2, -5]} />}
+            {atmosphericEffect === 'fog-red' && <Cloud opacity={0.3} speed={0.2} width={10} depth={1.5} segments={20} color="#ef4444" position={[0, -2, -5]} />}
+            {atmosphericEffect === 'fog-gold' && <Cloud opacity={0.3} speed={0.2} width={10} depth={1.5} segments={20} color="#fbbf24" position={[0, -2, -5]} />}
+
+            {atmosphericEffect === 'grid-moving' && (
+                <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.01, 0]}>
+                    <planeGeometry args={[50, 50]} />
+                    <meshBasicMaterial color={mockupColor === '#ffffff' ? '#000000' : '#ffffff'} opacity={0.1} transparent wireframe />
+                </mesh>
+            )}
+
+            {showBloom && (
+                <mesh position={[0, 0, -5]}>
+                    <sphereGeometry args={[10, 32, 32]} />
+                    <meshBasicMaterial color={mockupColor} transparent opacity={0.1} />
+                </mesh>
+            )}
+
+            <Environment preset={environmentPreset as any} />
+        </Suspense >
     )
 }
 
@@ -191,5 +361,4 @@ const Scene: React.FC<SceneProps> = (props) => {
     )
 }
 
-export default React.memo(Scene)
-
+export default Scene

@@ -2,13 +2,16 @@
 import { DEVICE_REGISTRY } from "@/lib/registry";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Laptop, Smartphone, Tablet, Watch } from "lucide-react";
+import { Plus, Laptop, Smartphone, Tablet, Watch, Monitor, Square, Signpost } from "lucide-react";
 
-const iconMap = {
+const iconMap: Record<string, any> = {
     phone: Smartphone,
     laptop: Laptop,
     tablet: Tablet,
-    watch: Watch
+    watch: Watch,
+    desktop: Monitor,
+    billboard: Square,
+    signage: Signpost
 };
 
 export default function Devices() {
@@ -26,7 +29,7 @@ export default function Devices() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {DEVICE_REGISTRY.map((device) => {
-                    const Icon = iconMap[device.type];
+                    const Icon = iconMap[device.type] || Smartphone;
                     return (
                         <Card key={device.id} className="group overflow-hidden border-2 border-transparent hover:border-primary/20 transition-all rounded-[32px] shadow-sm hover:shadow-2xl bg-card/50 backdrop-blur-xl">
                             <CardHeader className="p-8 pb-4">
@@ -40,7 +43,7 @@ export default function Devices() {
                                 </div>
                             </CardHeader>
                             <CardContent className="p-8 pt-0">
-                                <div className="text-4xl mb-4 group-hover:rotate-12 transition-transform duration-500">{device.image}</div>
+
                                 <h3 className="text-xl font-black uppercase tracking-tight">{device.name}</h3>
                                 <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 mt-1">{device.type} • 3D Neural Mesh</p>
                             </CardContent>

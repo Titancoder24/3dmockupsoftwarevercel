@@ -6,6 +6,11 @@ export interface TextLayer {
     fontSize: number;
     color: string;
     position: [number, number, number];
+    letterSpacing?: number;
+    lineHeight?: number;
+    textAlign?: 'left' | 'center' | 'right';
+    opacity?: number;
+    maxWidth?: number;
 }
 
 export interface Project {
@@ -25,6 +30,12 @@ export interface Project {
     deviceId?: string;
     textLayers: TextLayer[];
     updatedAt: number;
+    // New Pro Features
+    environmentPreset?: 'city' | 'dawn' | 'lobby' | 'apartment' | 'studio' | 'sunset' | 'night' | 'warehouse' | 'forest' | 'park';
+    showReflections?: boolean;
+    showBloom?: boolean; // Simulated volume light
+    atmosphericEffect?: 'none' | 'dust-simple' | 'dust-gold' | 'stars-static' | 'stars- twinkle' | 'fireflies' | 'snow' | 'rain-blue' | 'drizzle' | 'embers' | 'ash' | 'bubbles' | 'pollen' | 'magic-purple' | 'magic-cyan' | 'fog-white' | 'fog-red' | 'fog-gold' | 'digital-green' | 'grid-moving' | 'confetti';
+    backgroundType?: 'color' | 'gradient' | 'blob';
 }
 
 const STORAGE_KEY = 'mockup_studio_projects';

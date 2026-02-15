@@ -1,30 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from 'react-dropzone';
-import {
-    Upload,
-    Download,
-    Palette,
-    RotateCcw,
-    Maximize,
-    ChevronRight,
-    ChevronLeft,
-    Share2,
-    Plus,
-    Sun,
-    Moon,
-    Type,
-    Trash2,
-    Search,
-    Minus,
-    Zap,
-    Box,
-    Image as ImageIcon,
-    Save,
-    RefreshCw,
-    Sparkles,
-    Play
-} from "lucide-react";
+import { Upload, Palette, RotateCcw, Maximize, ChevronRight, ChevronLeft, Zap, Play, Plus, Box, ImageIcon, Save, Trash2, RefreshCw, Share2, Sparkles, Smartphone, Globe, Monitor, Type, Sun, Moon, Minus, Film } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -46,19 +23,52 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ProjectService } from "@/lib/projects";
 import { toast } from "sonner";
 import { saveMedia, getMedia } from "@/lib/db";
+import Timeline from "@/components/editor/Timeline"; // Import Timeline
 
 import { DEVICE_REGISTRY, ANIMATION_REGISTRY } from "@/lib/registry";
 
 const PRO_FONTS = [
-    { name: 'Outfit', url: 'https://fonts.gstatic.com/s/outfit/v11/Q_3ORV9S29qW23L2U192P_n7z_A.woff' },
-    { name: 'Inter', url: 'https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuGkyMZhrib2Bg-4.woff' },
-    { name: 'Playfair', url: 'https://fonts.gstatic.com/s/playfairdisplay/v30/nuFvD7K6E1n0be_9m9TMRyM_mSAnF6SBO73m9B7f7t7pt7P5.woff' },
-    { name: 'Space Mono', url: 'https://fonts.gstatic.com/s/spacemono/v12/i74Mm6SW_3LUnx9S09BqN7j_H20.woff' },
-    { name: 'Bebas Neue', url: 'https://fonts.gstatic.com/s/bebasneue/v14/JTUSjIg69CK48gW7PXoo9WlhyyTh89Y.woff' },
-    { name: 'Plus Jakarta', url: 'https://fonts.gstatic.com/s/plusjakartasans/v3/L0xoDFK_C46_m_WjjWPlMOfR70ba.woff' },
-    { name: 'Unbounded', url: 'https://fonts.gstatic.com/s/unbounded/v3/slant=0,wght=400,100_1000.woff' },
-    { name: 'Montserrat', url: 'https://fonts.gstatic.com/s/montserrat/v25/JTUSjIg69CK48gWW7PXoo9WlhyyTh89Y.woff' },
-    { name: 'Syne', url: 'https://fonts.gstatic.com/s/syne/v22/8ufC9m9S29qW23L2U192P_n7z_A.woff' },
+    // --- SANS SERIF ---
+    { name: 'Outfit', url: 'https://fonts.gstatic.com/s/outfit/v11/Q_3ORV9S29qW23L2U192P_n7z_A.woff', category: 'Sans' },
+    { name: 'Inter', url: 'https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuGkyMZhrib2Bg-4.woff', category: 'Sans' },
+    { name: 'Montserrat', url: 'https://fonts.gstatic.com/s/montserrat/v25/JTUSjIg69CK48gWW7PXoo9WlhyyTh89Y.woff', category: 'Sans' },
+    { name: 'Poppins', url: 'https://fonts.gstatic.com/s/poppins/v20/pxiEyp8kv8JHgFVrJJfecnFHGPc.woff', category: 'Sans' },
+    { name: 'Raleway', url: 'https://fonts.gstatic.com/s/raleway/v28/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvaorCIPrQ.woff', category: 'Sans' },
+    { name: 'Open Sans', url: 'https://fonts.gstatic.com/s/opensans/v34/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTSKmu1aB.woff', category: 'Sans' },
+    { name: 'Roboto', url: 'https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxKKTU1Kg.woff', category: 'Sans' },
+    { name: 'Lato', url: 'https://fonts.gstatic.com/s/lato/v23/S6uyw4BMUTPHjx4wXg.woff', category: 'Sans' },
+    { name: 'Nunito', url: 'https://fonts.gstatic.com/s/nunito/v25/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTSKmu1aB.woff', category: 'Sans' },
+    { name: 'Ubuntu', url: 'https://fonts.gstatic.com/s/ubuntu/v20/4iCs6KVjbNBYlgo6eATgt0Qi.woff', category: 'Sans' },
+    { name: 'Syne', url: 'https://fonts.gstatic.com/s/syne/v22/8ufC9m9S29qW23L2U192P_n7z_A.woff', category: 'Sans' },
+    { name: 'Work Sans', url: 'https://fonts.gstatic.com/s/worksans/v18/PVQFak9Kw1WrbX_5O7QC_G7RvM9D.woff', category: 'Sans' },
+    { name: 'Quicksand', url: 'https://fonts.gstatic.com/s/quicksand/v30/6xKtdSZaM9iE8KbpRA_hK1QN.woff', category: 'Sans' },
+    { name: 'Manrope', url: 'https://fonts.gstatic.com/s/manrope/v13/xn7_cKi-EzS8SXD68FsaPESW_CO2.woff', category: 'Sans' },
+    { name: 'Lexend', url: 'https://fonts.gstatic.com/s/lexend/v17/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTSKmu1aB.woff', category: 'Sans' },
+
+    // --- SERIF ---
+    { name: 'Playfair Display', url: 'https://fonts.gstatic.com/s/playfairdisplay/v30/nuFvD7K6E1n0be_9m9TMRyM_mSAnF6SBO73m9B7f7t7pt7P5.woff', category: 'Serif' },
+    { name: 'Merriweather', url: 'https://fonts.gstatic.com/s/merriweather/v30/u-4n0qy31Rt_z7lbuzZRxcmMW963V00.woff', category: 'Serif' },
+    { name: 'Crimson Text', url: 'https://fonts.gstatic.com/s/crimsontext/v19/w9XDHjyfoD_9Phnw_EldvC7p.woff', category: 'Serif' },
+    { name: 'Lora', url: 'https://fonts.gstatic.com/s/lora/v26/0QI6MX1D_JOuMw_LI9Y.woff', category: 'Serif' },
+    { name: 'Cinzel', url: 'https://fonts.gstatic.com/s/cinzel/v19/nmVUj6Y6v5_uX45_vX6u.woff', category: 'Serif' },
+
+    // --- DISPLAY ---
+    { name: 'Bebas Neue', url: 'https://fonts.gstatic.com/s/bebasneue/v14/JTUSjIg69CK48gW7PXoo9WlhyyTh89Y.woff', category: 'Display' },
+    { name: 'Unbounded', url: 'https://fonts.gstatic.com/s/unbounded/v3/slant=0,wght=400,100_1000.woff', category: 'Display' },
+    { name: 'Anton', url: 'https://fonts.gstatic.com/s/anton/v23/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvaorCIPrQ.woff', category: 'Display' },
+    { name: 'Righteous', url: 'https://fonts.gstatic.com/s/righteous/v13/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvaorCIPrQ.woff', category: 'Display' },
+    { name: 'Oswald', url: 'https://fonts.gstatic.com/s/oswald/v49/TK3iWkUHHAIjg752GD8.woff', category: 'Display' },
+    { name: 'Syncopate', url: 'https://fonts.gstatic.com/s/syncopate/v19/e3t0neS7zvn_mS6C76YYyUf9.woff', category: 'Display' },
+
+    // --- HANDWRITING ---
+    { name: 'Dancing Script', url: 'https://fonts.gstatic.com/s/dancingscript/v24/nwpFvLNo6N7E1_A8q1pT8f5S.woff', category: 'Handwriting' },
+    { name: 'Pacifico', url: 'https://fonts.gstatic.com/s/pacifico/v22/nwpFvLNo6N7E1_A8q1pT8f5S.woff', category: 'Handwriting' },
+    { name: 'Caveat', url: 'https://fonts.gstatic.com/s/caveat/v17/nwpFvLNo6N7E1_A8q1pT8f5S.woff', category: 'Handwriting' },
+
+    // --- MONO ---
+    { name: 'Space Mono', url: 'https://fonts.gstatic.com/s/spacemono/v12/i74Mm6SW_3LUnx9S09BqN7j_H20.woff', category: 'Mono' },
+    { name: 'Roboto Mono', url: 'https://fonts.gstatic.com/s/robotomono/v22/L0x5DF4xlVMF-BfR8bXMIjhGqX-iObV_v7mP.woff', category: 'Mono' },
+    { name: 'Inconsolata', url: 'https://fonts.gstatic.com/s/inconsolata/v31/Q_3ORV9S29qW23L2U192P_n7z_A.woff', category: 'Mono' },
 ];
 
 const ENV_COLORS = [
@@ -84,12 +94,18 @@ interface TextLayer {
     fontSize: number
     color: string
     position: [number, number, number]
+    letterSpacing?: number
+    lineHeight?: number
+    textAlign?: 'left' | 'center' | 'right'
+    opacity?: number
+    maxWidth?: number
 }
 
 export default function Editor() {
     const [activeTab, setActiveTab] = useState("device");
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [isExporting, setIsExporting] = useState(false);
+    const [isTimelineOpen, setIsTimelineOpen] = useState(false);
     const [uiTheme, setUiTheme] = useState<'dark' | 'light'>('dark');
 
 
@@ -106,7 +122,7 @@ export default function Editor() {
     const [zoom, setZoom] = useState(8);
     const [animationType, setAnimationType] = useState('float');
     const [isClay, setIsClay] = useState(false);
-    const [rotation] = useState<[number, number, number]>([0, 0, 0]);
+    const [rotation, setRotation] = useState<[number, number, number]>([0, 0, 0]);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string>("iphone-15-pro");
 
     // Media State
@@ -117,6 +133,26 @@ export default function Editor() {
     // Text Selection State
     const [textLayers, setTextLayers] = useState<TextLayer[]>([]);
     const [activeTextId, setActiveTextId] = useState<string | null>(null);
+
+    // Text Search & Filtering
+    const [fontSearch, setFontSearch] = useState("");
+    const [fontCategory, setFontCategory] = useState("All");
+
+    // Pro Features State
+    const [environmentPreset, setEnvironmentPreset] = useState('city');
+
+    const [showReflections, setShowReflections] = useState(false);
+    // const [showParticles, setShowParticles] = useState(false); // Replaced by atmosphericEffect
+    const [atmosphericEffect, setAtmosphericEffect] = useState('none');
+    const [showBloom, setShowBloom] = useState(false);
+    const [backgroundType, setBackgroundType] = useState('color');
+
+    const filteredFonts = useMemo(() => {
+        return PRO_FONTS.filter(f =>
+            (fontCategory === "All" || f.category === fontCategory) &&
+            f.name.toLowerCase().includes(fontSearch.toLowerCase())
+        );
+    }, [fontSearch, fontCategory]);
 
     // Load Project & Meshes
     useEffect(() => {
@@ -136,14 +172,59 @@ export default function Editor() {
                 setMediaType(project.mediaType || 'image');
                 setLogoUrl(project.logoUrl);
                 setIsClay(project.isClay || false);
-                setTextLayers(project.textLayers);
+                setTextLayers(project.textLayers || []);
                 if (project.deviceId) setSelectedDeviceId(project.deviceId);
+                // Also restore rotation if available (currently not in Project schema but likely needed)
+                if ((project as any).rotation) setRotation((project as any).rotation);
                 console.log('[Editor] State updated from project data');
             } else {
                 console.warn('[Editor] Project not found in Local Vault');
             }
         }
     }, [id]);
+
+    // Lifted Timeline State
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [keyframes, setKeyframes] = useState<any[]>([]);
+    const [autoPlay, setAutoPlay] = useState(false);
+
+    const setEditorState = useCallback((state: any) => {
+        if (state.deviceType) setDeviceType(state.deviceType);
+        if (state.mockupColor) setMockupColor(state.mockupColor);
+        if (state.bgColor) setBgColor(state.bgColor);
+        if (state.isMoving !== undefined) setIsMoving(state.isMoving);
+        if (state.zoom) setZoom(state.zoom);
+        if (state.animationType) setAnimationType(state.animationType);
+        if (state.mediaUrl) setMediaUrl(state.mediaUrl);
+        if (state.mediaType) setMediaType(state.mediaType);
+        if (state.logoUrl) setLogoUrl(state.logoUrl);
+        if (state.isClay !== undefined) setIsClay(state.isClay);
+        if (state.textLayers) setTextLayers(state.textLayers);
+        if (state.selectedDeviceId) setSelectedDeviceId(state.selectedDeviceId);
+        if (state.rotation) setRotation(state.rotation);
+        // Load Pro Features
+        if (state.environmentPreset) setEnvironmentPreset(state.environmentPreset);
+        if (state.showReflections !== undefined) setShowReflections(state.showReflections);
+        // if (state.showParticles !== undefined) setShowParticles(state.showParticles);
+        if (state.atmosphericEffect) setAtmosphericEffect(state.atmosphericEffect);
+        if (state.showBloom !== undefined) setShowBloom(state.showBloom);
+        if (state.backgroundType) setBackgroundType(state.backgroundType);
+    }, []);
+
+    const getCurrentState = useCallback(() => ({
+        deviceType,
+        mockupColor,
+        bgColor,
+        isMoving,
+        zoom,
+        animationType,
+        mediaUrl,
+        mediaType,
+        logoUrl,
+        isClay,
+        textLayers,
+        selectedDeviceId
+    }), [deviceType, mockupColor, bgColor, isMoving, zoom, animationType, mediaUrl, mediaType, logoUrl, isClay, textLayers, selectedDeviceId]);
 
     const handleSave = useCallback(() => {
         if (!id) return;
@@ -161,7 +242,14 @@ export default function Editor() {
             animationType,
             mediaUrl,
             mediaType,
-            textLayers
+            textLayers,
+            // Save Pro Features
+            environmentPreset,
+            showReflections,
+            // showParticles,
+            atmosphericEffect,
+            showBloom,
+            backgroundType
         });
 
         if (result.success) {
@@ -169,7 +257,7 @@ export default function Editor() {
         } else {
             toast.error(result.error || "Failed to save project");
         }
-    }, [id, projectName, deviceType, mockupColor, bgColor, isMoving, zoom, animationType, mediaUrl, mediaType, textLayers, isClay, logoUrl, selectedDeviceId]);
+    }, [id, projectName, deviceType, mockupColor, bgColor, isMoving, zoom, animationType, mediaUrl, mediaType, textLayers, isClay, logoUrl, selectedDeviceId, environmentPreset, showReflections, atmosphericEffect, showBloom, backgroundType]);
 
     const handleGenerate = useCallback(() => {
         setIsExporting(true);
@@ -255,16 +343,21 @@ export default function Editor() {
     const addTextLayer = useCallback((presetFont?: string) => {
         const newLayer: TextLayer = {
             id: Math.random().toString(36).substr(2, 9),
-            text: "Double Click to Edit",
+            text: "mockup is going solve this problem once for all",
             font: presetFont || PRO_FONTS[0].url,
-            fontSize: 0.8,
+            fontSize: 0.5,
             color: uiTheme === 'dark' ? "#ffffff" : "#000000",
-            position: [0, 2, 0]
+            position: [0, 2, 3],
+            letterSpacing: 0,
+            lineHeight: 1.2,
+            opacity: 1,
+            textAlign: 'center',
+            maxWidth: 4
         };
-        setTextLayers(prev => [...prev, newLayer]);
+        setTextLayers(prev => [...(prev || []), newLayer]);
         setActiveTextId(newLayer.id);
         setActiveTab("text");
-    }, [textLayers, uiTheme]);
+    }, [uiTheme]);
 
     const updateTextLayer = useCallback((id: string, updates: Partial<TextLayer>) => {
         setTextLayers(layers => layers.map(l => l.id === id ? { ...l, ...updates } : l));
@@ -368,17 +461,6 @@ export default function Editor() {
                                 <Share2 className="h-4 w-4" />
                                 Share
                             </Button>
-                            <Button
-                                size="sm"
-                                className={cn(
-                                    "h-9 px-6 text-xs gap-2 font-black transition-all active:scale-95 shadow-lg",
-                                    uiTheme === 'dark' ? "bg-white text-black hover:bg-white/90" : "bg-black text-white hover:bg-black/90"
-                                )}
-                                onClick={handleGenerate}
-                            >
-                                <Download className="h-4 w-4" />
-                                Generate
-                            </Button>
                         </div>
                     </div>
                 </header>
@@ -402,6 +484,7 @@ export default function Editor() {
                                 )}>
                                     <TabsTrigger value="device" className="flex-1 text-[11px] uppercase font-black tracking-widest py-2 rounded-xl transition-all">Devices</TabsTrigger>
                                     <TabsTrigger value="text" className="flex-1 text-[11px] uppercase font-black tracking-widest py-2 rounded-xl transition-all text-blue-500">Elements</TabsTrigger>
+                                    <TabsTrigger value="motion" className="flex-1 text-[11px] uppercase font-black tracking-widest py-2 rounded-xl transition-all text-purple-500">Motion</TabsTrigger>
                                     <TabsTrigger value="scene" className="flex-1 text-[11px] uppercase font-black tracking-widest py-2 rounded-xl transition-all">Lens</TabsTrigger>
                                 </TabsList>
                             </div>
@@ -414,50 +497,15 @@ export default function Editor() {
                                                 <Box className="h-3.5 w-3.5" /> Device Library
                                             </label>
 
-                                            {/* Organize iPhones by Generation */}
-                                            {['17', '16', '15', '14', '13', '12', '11', 'X'].map((gen) => {
-                                                const genMockups = DEVICE_REGISTRY.filter(m =>
-                                                    m.type === 'phone' && (m.id.includes(`-${gen}`) || (gen === 'X' && m.id.includes('-x')) || (gen === 'X' && m.id.includes('-xr')) || (gen === 'X' && m.id.includes('-xs')))
-                                                );
-                                                if (genMockups.length === 0) return null;
-
-                                                return (
-                                                    <div key={gen} className="space-y-4">
-                                                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-1">
-                                                            iPhone {gen === 'X' ? 'X Series' : `${gen} Series`}
-                                                        </h4>
-                                                        <div className="grid grid-cols-2 gap-3">
-                                                            {genMockups.map((mockup) => (
-                                                                <button
-                                                                    key={mockup.id}
-                                                                    onClick={() => {
-                                                                        setDeviceType(mockup.type as any);
-                                                                        setSelectedDeviceId(mockup.id);
-                                                                    }}
-                                                                    className={cn(
-                                                                        "relative group p-4 rounded-2xl border transition-all text-left flex flex-col items-center justify-center gap-3 aspect-square hover:scale-[1.03] active:scale-95",
-                                                                        selectedDeviceId === mockup.id
-                                                                            ? "bg-blue-600/10 border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.1)]"
-                                                                            : (uiTheme === 'dark' ? "bg-white/5 border-white/5 hover:bg-white/[0.08]" : "bg-black/[0.01] border-black/5 hover:bg-black/[0.03]")
-                                                                    )}
-                                                                >
-                                                                    <div className="text-3xl group-hover:scale-110 transition-transform duration-700">{mockup.image}</div>
-                                                                    <div className="text-[9px] font-black uppercase tracking-tight opacity-80 text-center leading-tight">{mockup.name}</div>
-                                                                    {selectedDeviceId === mockup.id && (
-                                                                        <div className="absolute top-3 right-3 h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]" />
-                                                                    )}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-
-                                            {/* Other Devices */}
-                                            <div className="space-y-4 pt-4 border-t border-current/10">
-                                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-1">Other Hardware</h4>
+                                            {/* --- PHONES --- */}
+                                            <div className="space-y-4">
+                                                <div className="flex justify-between items-center">
+                                                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-1 flex items-center gap-2">
+                                                        <Smartphone className="h-3 w-3" /> Phones
+                                                    </h4>
+                                                </div>
                                                 <div className="grid grid-cols-2 gap-3">
-                                                    {DEVICE_REGISTRY.filter(m => m.type !== 'phone').map((mockup) => (
+                                                    {DEVICE_REGISTRY.filter(m => m.type === 'phone').slice(0, 8).map((mockup) => (
                                                         <button
                                                             key={mockup.id}
                                                             onClick={() => {
@@ -471,7 +519,104 @@ export default function Editor() {
                                                                     : (uiTheme === 'dark' ? "bg-white/5 border-white/5 hover:bg-white/[0.08]" : "bg-black/[0.01] border-black/5 hover:bg-black/[0.03]")
                                                             )}
                                                         >
-                                                            <div className="text-3xl group-hover:scale-110 transition-transform duration-700">{mockup.image}</div>
+                                                            <div className="group-hover:scale-110 transition-transform duration-700">
+                                                                <mockup.icon className="w-8 h-8 opacity-90" style={{ color: mockup.color }} />
+                                                            </div>
+                                                            <div className="text-[9px] font-black uppercase tracking-tight opacity-80 text-center leading-tight">{mockup.name}</div>
+                                                            {selectedDeviceId === mockup.id && (
+                                                                <div className="absolute top-3 right-3 h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]" />
+                                                            )}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                {/* Show more phones button could go here */}
+                                            </div>
+
+                                            {/* --- BROWSERS (New) --- */}
+                                            <div className="space-y-4 pt-4 border-t border-current/10">
+                                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-1 flex items-center gap-2">
+                                                    <Globe className="h-3 w-3" /> Browsers & Windows
+                                                </h4>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    {DEVICE_REGISTRY.filter(m => m.type === 'browser').map((mockup) => (
+                                                        <button
+                                                            key={mockup.id}
+                                                            onClick={() => {
+                                                                setDeviceType(mockup.type as any);
+                                                                setSelectedDeviceId(mockup.id);
+                                                            }}
+                                                            className={cn(
+                                                                "relative group p-4 rounded-2xl border transition-all text-left flex flex-col items-center justify-center gap-3 aspect-square hover:scale-[1.03] active:scale-95",
+                                                                selectedDeviceId === mockup.id
+                                                                    ? "bg-blue-600/10 border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.1)]"
+                                                                    : (uiTheme === 'dark' ? "bg-white/5 border-white/5 hover:bg-white/[0.08]" : "bg-black/[0.01] border-black/5 hover:bg-black/[0.03]")
+                                                            )}
+                                                        >
+                                                            <div className="group-hover:scale-110 transition-transform duration-700">
+                                                                <mockup.icon className="w-8 h-8 opacity-90" style={{ color: mockup.color }} />
+                                                            </div>
+                                                            <div className="text-[9px] font-black uppercase tracking-tight opacity-80 text-center leading-tight">{mockup.name}</div>
+                                                            {selectedDeviceId === mockup.id && (
+                                                                <div className="absolute top-3 right-3 h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]" />
+                                                            )}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* --- COMPUTERS --- */}
+                                            <div className="space-y-4 pt-4 border-t border-current/10">
+                                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-1 flex items-center gap-2">
+                                                    <Monitor className="h-3 w-3" /> Computers & Workstations
+                                                </h4>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    {DEVICE_REGISTRY.filter(m => m.type === 'laptop' || m.type === 'desktop').map((mockup) => (
+                                                        <button
+                                                            key={mockup.id}
+                                                            onClick={() => {
+                                                                setDeviceType(mockup.type as any);
+                                                                setSelectedDeviceId(mockup.id);
+                                                            }}
+                                                            className={cn(
+                                                                "relative group p-4 rounded-2xl border transition-all text-left flex flex-col items-center justify-center gap-3 aspect-square hover:scale-[1.03] active:scale-95",
+                                                                selectedDeviceId === mockup.id
+                                                                    ? "bg-blue-600/10 border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.1)]"
+                                                                    : (uiTheme === 'dark' ? "bg-white/5 border-white/5 hover:bg-white/[0.08]" : "bg-black/[0.01] border-black/5 hover:bg-black/[0.03]")
+                                                            )}
+                                                        >
+                                                            <div className="group-hover:scale-110 transition-transform duration-700">
+                                                                <mockup.icon className="w-8 h-8 opacity-90" style={{ color: mockup.color }} />
+                                                            </div>
+                                                            <div className="text-[9px] font-black uppercase tracking-tight opacity-80 text-center leading-tight">{mockup.name}</div>
+                                                            {selectedDeviceId === mockup.id && (
+                                                                <div className="absolute top-3 right-3 h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]" />
+                                                            )}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* --- OTHER DEVICES --- */}
+                                            <div className="space-y-4 pt-4 border-t border-current/10">
+                                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 ml-1 flex items-center gap-2">Other Hardware</h4>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    {DEVICE_REGISTRY.filter(m => m.type === 'tablet' || m.type === 'watch' || m.type === 'billboard' || m.type === 'signage').map((mockup) => (
+                                                        <button
+                                                            key={mockup.id}
+                                                            onClick={() => {
+                                                                setDeviceType(mockup.type as any);
+                                                                setSelectedDeviceId(mockup.id);
+                                                            }}
+                                                            className={cn(
+                                                                "relative group p-4 rounded-2xl border transition-all text-left flex flex-col items-center justify-center gap-3 aspect-square hover:scale-[1.03] active:scale-95",
+                                                                selectedDeviceId === mockup.id
+                                                                    ? "bg-blue-600/10 border-blue-500/50 shadow-[0_0_30px_rgba(59,130,246,0.1)]"
+                                                                    : (uiTheme === 'dark' ? "bg-white/5 border-white/5 hover:bg-white/[0.08]" : "bg-black/[0.01] border-black/5 hover:bg-black/[0.03]")
+                                                            )}
+                                                        >
+                                                            <div className="group-hover:scale-110 transition-transform duration-700">
+                                                                <mockup.icon className="w-8 h-8 text-white/90" />
+                                                            </div>
                                                             <div className="text-[9px] font-black uppercase tracking-tight opacity-80 text-center leading-tight">{mockup.name}</div>
                                                             {selectedDeviceId === mockup.id && (
                                                                 <div className="absolute top-3 right-3 h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]" />
@@ -487,7 +632,14 @@ export default function Editor() {
                                                 <Palette className="h-3.5 w-3.5" /> Colorway
                                             </label>
                                             <div className="flex flex-wrap gap-4">
-                                                {['#1D1D1F', '#F5F5F7', '#3B3B3B', '#1E3A8A', '#ef4444', '#10b981'].map((c) => (
+                                                {[
+                                                    '#1a1a1a', '#f5f5f7', '#e3e4e5', '#3b3b3b', // Monochromes
+                                                    '#5e5ce6', '#2980b9', '#3498db', '#a0c5e8', // Blues
+                                                    '#27ae60', '#2ecc71', '#91c7a8', '#505d52', // Greens
+                                                    '#e74c3c', '#c0392b', '#ff375f', '#bf0010', // Reds
+                                                    '#f39c12', '#ffa500', '#ff9f0a', '#ffe681', // Yellow/Orange
+                                                    '#8e44ad', '#9b59b6', '#bf5af2', '#fae0d8'  // Purples/Pinks
+                                                ].map((c) => (
                                                     <button
                                                         key={c}
                                                         onClick={() => setMockupColor(c)}
@@ -617,16 +769,18 @@ export default function Editor() {
                                     <TabsContent value="text" className="m-0 space-y-8 animate-in fade-in duration-500">
                                         <section className="space-y-6">
                                             <div className="flex items-center justify-between">
-                                                <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em]">Overlays</label>
-                                                <Button size="sm" onClick={() => addTextLayer()} className="h-8 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-lg active:scale-95">
-                                                    <Plus className="h-3.5 w-3.5" /> New Text
+                                                <div className="flex flex-col">
+                                                    <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em]">Overlays</label>
+                                                </div>
+                                                <Button size="sm" onClick={() => addTextLayer()} className="h-10 px-5 rounded-[20px] text-[10px] font-black uppercase tracking-[0.15em] bg-white text-black hover:bg-white/90 gap-2 shadow-2xl active:scale-95 transition-all">
+                                                    <Plus className="h-4 w-4" /> Add Text
                                                 </Button>
                                             </div>
 
                                             <div className="space-y-4">
                                                 {textLayers.length === 0 ? (
-                                                    <div className="p-12 text-center border-2 border-dashed border-current/5 rounded-[32px] opacity-20">
-                                                        <Type className="h-10 w-10 mx-auto mb-4" />
+                                                    <div className="p-16 text-center border-2 border-dashed border-current/5 rounded-[40px] opacity-20">
+                                                        <Type className="h-12 w-12 mx-auto mb-4" />
                                                         <p className="text-[10px] font-black uppercase tracking-[0.3em]">Empty Workspace</p>
                                                     </div>
                                                 ) : (
@@ -636,15 +790,20 @@ export default function Editor() {
                                                                 key={l.id}
                                                                 onClick={() => setActiveTextId(l.id)}
                                                                 className={cn(
-                                                                    "p-4 rounded-2xl border transition-all cursor-pointer flex justify-between items-center",
-                                                                    activeTextId === l.id ? "bg-blue-600/10 border-blue-600/30" : "bg-current/[0.02] border-current/5 hover:bg-current/5"
+                                                                    "p-5 rounded-[24px] border transition-all cursor-pointer flex justify-between items-center group",
+                                                                    activeTextId === l.id ? "bg-blue-600 border-blue-500 text-white shadow-xl shadow-blue-500/20" : "bg-current/[0.02] border-current/5 hover:bg-current/[0.04]"
                                                                 )}
                                                             >
-                                                                <div className="flex items-center gap-3">
-                                                                    <div className="h-8 w-8 rounded-lg bg-current/5 flex items-center justify-center font-black">T</div>
-                                                                    <span className="text-xs font-bold truncate max-w-[180px]">{l.text}</span>
+                                                                <div className="flex items-center gap-4">
+                                                                    <div className={cn(
+                                                                        "h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm",
+                                                                        activeTextId === l.id ? "bg-white/20" : "bg-current/5"
+                                                                    )}>T</div>
+                                                                    <div className="flex flex-col">
+                                                                        <span className="text-xs font-black truncate max-w-[150px]">{l.text}</span>
+                                                                    </div>
                                                                 </div>
-                                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10" onClick={(e) => { e.stopPropagation(); removeTextLayer(l.id); }}>
+                                                                <Button variant="ghost" size="icon" className={cn("h-9 w-9 rounded-xl", activeTextId === l.id ? "text-white/60 hover:text-white hover:bg-white/10" : "text-red-500/60 hover:text-red-500 hover:bg-red-500/10")} onClick={(e) => { e.stopPropagation(); removeTextLayer(l.id); }}>
                                                                     <Trash2 className="h-4 w-4" />
                                                                 </Button>
                                                             </div>
@@ -654,42 +813,139 @@ export default function Editor() {
                                             </div>
 
                                             {activeText && (
-                                                <div className="pt-8 border-t border-current/10 space-y-8 animate-in slide-in-from-top-4 duration-500">
+                                                <div className="pt-10 border-t border-current/10 space-y-10 animate-in slide-in-from-bottom-6 duration-700">
                                                     <section className="space-y-3">
-                                                        <label className="text-[10px] uppercase font-black opacity-30 tracking-widest pl-1">Modify Text</label>
+                                                        <label className="text-[10px] uppercase font-black opacity-30 tracking-widest pl-1">Edit Content</label>
                                                         <Input
                                                             value={activeText.text}
                                                             onChange={(e) => updateTextLayer(activeText.id, { text: e.target.value })}
-                                                            className="rounded-2xl border-current/10 bg-current/5 h-12 px-5 font-bold shadow-inner focus:ring-2 focus:ring-blue-500"
+                                                            placeholder="Type something..."
+                                                            className="rounded-[20px] border-current/10 bg-current/5 h-14 px-6 font-bold text-sm focus:ring-4 focus:ring-blue-500/10 transition-all shadow-inner"
                                                         />
                                                     </section>
+
+                                                    <div className="grid grid-cols-2 gap-8">
+                                                        <section className="space-y-4">
+                                                            <div className="flex justify-between text-[11px] font-black uppercase tracking-widest opacity-30 pl-1">
+                                                                <label>Size</label>
+                                                                <span className="font-mono">{activeText.fontSize.toFixed(1)}</span>
+                                                            </div>
+                                                            <Slider
+                                                                min={0.1} max={3} step={0.1}
+                                                                value={[activeText.fontSize]}
+                                                                onValueChange={([val]) => updateTextLayer(activeText.id, { fontSize: val })}
+                                                            />
+                                                        </section>
+                                                        <section className="space-y-4">
+                                                            <div className="flex justify-between text-[11px] font-black uppercase tracking-widest opacity-30 pl-1">
+                                                                <label>Opacity</label>
+                                                                <span className="font-mono">{Math.round((activeText.opacity ?? 1) * 100)}%</span>
+                                                            </div>
+                                                            <Slider
+                                                                min={0} max={1} step={0.05}
+                                                                value={[activeText.opacity ?? 1]}
+                                                                onValueChange={([val]) => updateTextLayer(activeText.id, { opacity: val })}
+                                                            />
+                                                        </section>
+                                                    </div>
+
+                                                    <div className="grid grid-cols-2 gap-8">
+                                                        <section className="space-y-4">
+                                                            <div className="flex justify-between text-[11px] font-black uppercase tracking-widest opacity-30 pl-1">
+                                                                <label>Spacing</label>
+                                                                <span className="font-mono">{activeText.letterSpacing?.toFixed(2) ?? "0.00"}</span>
+                                                            </div>
+                                                            <Slider
+                                                                min={-0.1} max={0.5} step={0.01}
+                                                                value={[activeText.letterSpacing ?? 0]}
+                                                                onValueChange={([val]) => updateTextLayer(activeText.id, { letterSpacing: val })}
+                                                            />
+                                                        </section>
+                                                        <section className="space-y-4">
+                                                            <div className="flex justify-between text-[11px] font-black uppercase tracking-widest opacity-30 pl-1">
+                                                                <label>Leading</label>
+                                                                <span className="font-mono">{activeText.lineHeight?.toFixed(1) ?? "1.0"}</span>
+                                                            </div>
+                                                            <Slider
+                                                                min={0.5} max={3} step={0.1}
+                                                                value={[activeText.lineHeight ?? 1]}
+                                                                onValueChange={([val]) => updateTextLayer(activeText.id, { lineHeight: val })}
+                                                            />
+                                                        </section>
+                                                    </div>
+
+                                                    <div className="grid grid-cols-2 gap-8">
+                                                        <section className="space-y-4">
+                                                            <div className="flex justify-between text-[11px] font-black uppercase tracking-widest opacity-30 pl-1">
+                                                                <label>Wrap Width</label>
+                                                                <span className="font-mono">{activeText.maxWidth?.toFixed(1) ?? "3.0"}</span>
+                                                            </div>
+                                                            <Slider
+                                                                min={0.5} max={10} step={0.5}
+                                                                value={[activeText.maxWidth ?? 3]}
+                                                                onValueChange={([val]) => updateTextLayer(activeText.id, { maxWidth: val })}
+                                                            />
+                                                        </section>
+                                                        <section className="space-y-4">
+                                                            <label className="text-[11px] font-black uppercase tracking-widest opacity-30 pl-1">Alignment</label>
+                                                            <div className="flex gap-2 p-1 bg-current/5 rounded-2xl">
+                                                                {['left', 'center', 'right'].map((align) => (
+                                                                    <button
+                                                                        key={align}
+                                                                        onClick={() => updateTextLayer(activeText.id, { textAlign: align as any })}
+                                                                        className={cn(
+                                                                            "flex-1 h-8 rounded-xl flex items-center justify-center transition-all",
+                                                                            activeText.textAlign === align ? "bg-white text-black shadow-lg" : "opacity-30 hover:opacity-100"
+                                                                        )}
+                                                                    >
+                                                                        <Type className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </section>
+                                                    </div>
+
                                                     <section className="space-y-4">
-                                                        <div className="flex justify-between text-[11px] font-black uppercase tracking-widest opacity-30 pl-1">
-                                                            <label>Size</label>
-                                                            <span>{activeText.fontSize}</span>
+                                                        <div className="flex flex-col gap-4">
+                                                            <label className="text-[10px] uppercase font-black opacity-30 tracking-widest pl-1">Typography Library</label>
+                                                            <div className="flex gap-2">
+                                                                <Input
+                                                                    placeholder="Search Fonts..."
+                                                                    value={fontSearch}
+                                                                    onChange={(e) => setFontSearch(e.target.value)}
+                                                                    className="h-10 rounded-xl bg-current/5 border-0 px-4 text-[11px] font-bold"
+                                                                />
+                                                            </div>
+                                                            <div className="flex gap-1.5 flex-wrap overflow-x-auto pb-1 no-scrollbar">
+                                                                {["All", "Sans", "Serif", "Display", "Handwriting", "Mono"].map(cat => (
+                                                                    <button
+                                                                        key={cat}
+                                                                        onClick={() => setFontCategory(cat)}
+                                                                        className={cn(
+                                                                            "px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-tighter transition-all",
+                                                                            fontCategory === cat ? "bg-blue-600 text-white shadow-lg" : "bg-current/5 opacity-40 hover:opacity-100"
+                                                                        )}
+                                                                    >
+                                                                        {cat}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
                                                         </div>
-                                                        <Slider
-                                                            min={0.1} max={2} step={0.1}
-                                                            value={[activeText.fontSize]}
-                                                            onValueChange={([val]) => updateTextLayer(activeText.id, { fontSize: val })}
-                                                        />
-                                                    </section>
-                                                    <section className="space-y-4">
-                                                        <label className="text-[10px] uppercase font-black opacity-30 tracking-widest pl-1">Typography</label>
-                                                        <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
-                                                            {PRO_FONTS.map(font => (
+
+                                                        <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-2 custom-scrollbar pt-2">
+                                                            {filteredFonts.map(font => (
                                                                 <button
                                                                     key={font.name}
                                                                     onClick={() => updateTextLayer(activeText.id, { font: font.url })}
                                                                     className={cn(
-                                                                        "p-3 rounded-xl border transition-all text-left group",
+                                                                        "p-4 rounded-2xl border transition-all text-left flex flex-col gap-2 group",
                                                                         activeText.font === font.url
                                                                             ? "bg-blue-600 border-blue-500 text-white"
-                                                                            : "bg-current/[0.03] border-current/5 hover:bg-current/[0.06]"
+                                                                            : "bg-current/[0.03] border-current/5 hover:bg-current/[0.08]"
                                                                     )}
                                                                 >
-                                                                    <span className="text-[10px] font-bold block">{font.name}</span>
-                                                                    <span className="text-[9px] opacity-40 truncate block uppercase tracking-tighter">Preview Text</span>
+                                                                    <span className="text-[10px] font-black truncate">{font.name}</span>
+                                                                    <span className={cn("text-[8px] uppercase tracking-tighter font-bold opacity-30", activeText.font === font.url && "opacity-60")}>Aa Bb Cc</span>
                                                                 </button>
                                                             ))}
                                                         </div>
@@ -716,66 +972,170 @@ export default function Editor() {
                                         </section>
                                     </TabsContent>
 
-                                    <TabsContent value="scene" className="m-0 space-y-12 animate-in fade-in duration-500">
-                                        <section className="space-y-10">
-                                            <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em]">Cinematics</label>
-
-                                            <div className="space-y-6">
-                                                <div className="flex justify-between items-center pl-1 font-black uppercase tracking-widest opacity-60 italic text-[11px]">
-                                                    <label>Z-Depth (Zoom)</label>
-                                                    <div className="flex items-center gap-2">
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="h-6 w-6 rounded-md hover:bg-current/10"
-                                                            onClick={() => setZoom(Math.max(4, zoom - 0.5))}
-                                                        >
-                                                            <Minus className="h-3 w-3" />
-                                                        </Button>
-                                                        <span className="text-[10px] bg-current/5 px-3 py-1 rounded-full font-mono">{zoom.toFixed(1)}m</span>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="h-6 w-6 rounded-md hover:bg-current/10"
-                                                            onClick={() => setZoom(Math.min(12, zoom + 0.5))}
-                                                        >
-                                                            <Plus className="h-3 w-3" />
-                                                        </Button>
-                                                    </div>
-                                                </div>
-                                                <Slider value={[zoom]} min={4} max={12} step={0.1} onValueChange={([val]) => setZoom(val)} className="py-2" />
-                                            </div>
-
-                                            <div className="space-y-5 pt-8 border-t border-current/10">
-                                                <div className="flex items-center justify-between group cursor-pointer" onClick={() => setIsMoving(!isMoving)}>
-                                                    <span className="text-[11px] font-black uppercase tracking-widest opacity-60 flex items-center gap-2">
-                                                        Auto-Motion
-                                                    </span>
-                                                    <Switch checked={isMoving} onCheckedChange={setIsMoving} />
+                                    <TabsContent value="motion" className="m-0 space-y-8 animate-in fade-in duration-500">
+                                        <section className="space-y-6">
+                                            <div className="flex items-center justify-between">
+                                                <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em] flex items-center gap-2">
+                                                    <Play className="h-3.5 w-3.5 text-purple-500" /> Motion Library
+                                                </label>
+                                                <div className={cn(
+                                                    "flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all",
+                                                    isMoving ? "bg-purple-500/10 border-purple-500/20" : "bg-current/5 border-current/5"
+                                                )}>
+                                                    <span className="text-[9px] font-black uppercase tracking-wider opacity-60">Auto-Play</span>
+                                                    <Switch
+                                                        checked={isMoving}
+                                                        onCheckedChange={setIsMoving}
+                                                        className="data-[state=checked]:bg-purple-600 scale-75"
+                                                    />
                                                 </div>
                                             </div>
 
-                                            <div className="space-y-6">
-                                                <label className="text-[10px] uppercase font-black opacity-30 tracking-widest pl-1">Motion Presets</label>
+                                            <div className="h-[400px] overflow-y-auto pr-2 custom-scrollbar pb-12">
                                                 <div className="grid grid-cols-2 gap-3">
                                                     {ANIMATION_REGISTRY.map((preset) => (
                                                         <button
                                                             key={preset.id}
-                                                            onClick={() => setAnimationType(preset.id)}
+                                                            onClick={() => { setAnimationType(preset.id); setIsMoving(true); }}
                                                             className={cn(
-                                                                "flex items-center gap-3 p-4 rounded-2xl border transition-all text-left group",
+                                                                "relative p-4 rounded-2xl border transition-all text-left group overflow-hidden hover:scale-[1.02] active:scale-95",
                                                                 animationType === preset.id
-                                                                    ? "bg-blue-600 text-white shadow-xl shadow-blue-600/20 border-blue-500"
-                                                                    : "bg-current/[0.03] border-current/5 hover:bg-current/[0.06] hover:scale-[1.03]"
+                                                                    ? "bg-purple-600/10 border-purple-500/50 shadow-[0_0_20px_rgba(168,85,247,0.15)]"
+                                                                    : "bg-current/[0.02] border-current/5 hover:bg-current/[0.05]"
                                                             )}
                                                         >
-                                                            <preset.icon className={cn("h-4 w-4 transition-transform group-hover:rotate-12", animationType === preset.id && "animate-pulse")} />
-                                                            <span className="text-[10px] font-black uppercase tracking-tighter truncate">{preset.name}</span>
+                                                            <div className="flex items-start justify-between mb-3">
+                                                                <div className={cn(
+                                                                    "h-8 w-8 rounded-lg flex items-center justify-center transition-all",
+                                                                    animationType === preset.id ? "bg-purple-600 text-white shadow-lg shadow-purple-600/20" : "bg-current/5 text-current/40 group-hover:bg-current/10"
+                                                                )}>
+                                                                    <preset.icon className={cn(
+                                                                        "h-4 w-4 transition-transform duration-1000",
+                                                                        animationType === preset.id && "animate-pulse"
+                                                                    )} />
+                                                                </div>
+                                                                {animationType === preset.id && (
+                                                                    <div className="h-1.5 w-1.5 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7] animate-pulse" />
+                                                                )}
+                                                            </div>
+                                                            <div className="space-y-0.5">
+                                                                <span className={cn(
+                                                                    "text-[10px] font-black uppercase tracking-tight block transition-opacity truncate",
+                                                                    animationType === preset.id ? "opacity-100 text-purple-500" : "opacity-70 group-hover:opacity-100"
+                                                                )}>
+                                                                    {preset.name}
+                                                                </span>
+                                                                <span className="text-[8px] opacity-30 font-mono block tracking-tighter truncate">
+                                                                    {preset.id}
+                                                                </span>
+                                                            </div>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </section>
+                                    </TabsContent>
+
+                                    <TabsContent value="scene" className="m-0 space-y-12 animate-in fade-in duration-500">
+                                        <section className="space-y-10">
+                                            {/* Studio Lighting */}
+                                            <div className="space-y-6">
+                                                <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em]">Studio Lighting</label>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    {['city', 'studio', 'sunset', 'dawn', 'night', 'warehouse'].map((env) => (
+                                                        <button
+                                                            key={env}
+                                                            onClick={() => setEnvironmentPreset(env)}
+                                                            className={cn(
+                                                                "p-4 rounded-xl border transition-all text-left uppercase text-[10px] font-black tracking-widest",
+                                                                environmentPreset === env
+                                                                    ? "bg-blue-600 border-blue-500 text-white shadow-lg"
+                                                                    : "bg-current/[0.02] border-current/5 hover:bg-current/[0.05]"
+                                                            )}
+                                                        >
+                                                            {env}
                                                         </button>
                                                     ))}
                                                 </div>
                                             </div>
 
+                                            {/* Atmosphere & VFX */}
+                                            <div className="space-y-6">
+                                                <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em]">Atmosphere & VFX</label>
+                                                <div className="space-y-4">
+                                                    <div className="flex items-center justify-between p-4 rounded-2xl border border-current/5 bg-current/[0.02]">
+                                                        <span className="text-[10px] font-black uppercase tracking-widest">Floor Reflections</span>
+                                                        <Switch checked={showReflections} onCheckedChange={setShowReflections} />
+                                                    </div>
+
+                                                    {/* Micro-Animation Selector */}
+                                                    <div className="space-y-3">
+                                                        <div className="flex justify-between items-center px-1">
+                                                            <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Micro-Animations</span>
+                                                            <span className="text-[9px] font-mono opacity-40 uppercase">{atmosphericEffect === 'none' ? 'Off' : atmosphericEffect}</span>
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                                                            {[
+                                                                { id: 'none', label: 'None' },
+                                                                { id: 'dust-simple', label: 'Floating Dust' },
+                                                                { id: 'dust-gold', label: 'Gold Dust' },
+                                                                { id: 'fireflies', label: 'Fireflies' },
+                                                                { id: 'stars-static', label: 'Deep Space' },
+                                                                { id: 'stars-twinkle', label: 'Twinkling Stars' },
+                                                                { id: 'snow', label: 'Snowfall' },
+                                                                { id: 'rain-blue', label: 'Blue Rain' },
+                                                                { id: 'drizzle', label: 'Light Drizzle' },
+                                                                { id: 'embers', label: 'Rising Embers' },
+                                                                { id: 'ash', label: 'Falling Ash' },
+                                                                { id: 'bubbles', label: 'Bubbles' },
+                                                                { id: 'pollen', label: 'Pollen' },
+                                                                { id: 'magic-purple', label: 'Magic Purple' },
+                                                                { id: 'magic-cyan', label: 'Magic Cyan' },
+                                                                { id: 'fog-white', label: 'White Fog' },
+                                                                { id: 'fog-red', label: 'Crimson Mist' },
+                                                                { id: 'fog-gold', label: 'Golden Haze' },
+                                                                { id: 'digital-green', label: 'Digital Rain' },
+                                                                { id: 'grid-moving', label: 'Cyber Grid' },
+                                                                { id: 'confetti', label: 'Confetti' },
+                                                            ].map((effect) => (
+                                                                <button
+                                                                    key={effect.id}
+                                                                    onClick={() => setAtmosphericEffect(effect.id)}
+                                                                    className={cn(
+                                                                        "p-3 rounded-xl border transition-all text-left flex items-center gap-2",
+                                                                        atmosphericEffect === effect.id
+                                                                            ? "bg-purple-600 border-purple-500 text-white shadow-lg"
+                                                                            : "bg-current/[0.02] border-current/5 hover:bg-current/[0.05]"
+                                                                    )}
+                                                                >
+                                                                    <span className={cn(
+                                                                        "h-1.5 w-1.5 rounded-full ring-2 ring-current/20",
+                                                                        atmosphericEffect === effect.id ? "bg-white animate-pulse" : "bg-transparent"
+                                                                    )} />
+                                                                    <span className="text-[9px] font-black uppercase tracking-wider truncate">{effect.label}</span>
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex items-center justify-between p-4 rounded-2xl border border-current/5 bg-current/[0.02]">
+                                                        <span className="text-[10px] font-black uppercase tracking-widest">Ambient Bloom</span>
+                                                        <Switch checked={showBloom} onCheckedChange={setShowBloom} />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Pro Camera */}
+                                            <div className="space-y-6">
+                                                <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em]">Pro Camera</label>
+                                                <div className="grid grid-cols-3 gap-2">
+                                                    <Button variant="outline" onClick={() => setRotation([0, 0, 0])} className="h-10 text-[9px] font-black uppercase tracking-tight">Front</Button>
+                                                    <Button variant="outline" onClick={() => setRotation([-0.5, 0.5, 0])} className="h-10 text-[9px] font-black uppercase tracking-tight">Iso</Button>
+                                                    <Button variant="outline" onClick={() => setRotation([-1.5, 0, 0])} className="h-10 text-[9px] font-black uppercase tracking-tight">Top</Button>
+                                                </div>
+                                            </div>
+
+                                            {/* Background Colors (Moved here) */}
                                             <div className="space-y-5 pt-8 border-t border-current/10">
                                                 <label className="text-[10px] uppercase font-black opacity-30 tracking-widest pl-1">Environments ({ENV_COLORS.length})</label>
                                                 <div className="grid grid-cols-6 gap-2 pr-2">
@@ -796,9 +1156,9 @@ export default function Editor() {
                                     </TabsContent>
                                 </div>
                             </ScrollArea>
-                        </Tabs>
-                    </div>
-                </aside>
+                        </Tabs >
+                    </div >
+                </aside >
 
                 {/* Sidebar Toggle */}
                 < div className="absolute left-0 top-1/2 -translate-y-1/2 z-50 flex items-center" >
@@ -840,19 +1200,123 @@ export default function Editor() {
                         activeTextId={activeTextId}
                         onUpdateTextLayer={updateTextLayer}
                         deviceId={selectedDeviceId}
+                        environmentPreset={environmentPreset}
+                        showReflections={showReflections}
+                        atmosphericEffect={atmosphericEffect}
+                        showBloom={showBloom}
                     />
 
 
 
-                    {/* Quick Search */}
-                    <div className="absolute top-24 right-8 z-30 flex items-center gap-3">
+                    {/* Right Sidebar Controls */}
+                    <aside className="absolute right-6 top-24 bottom-32 w-[320px] z-30 flex flex-col pointer-events-none">
                         <div className={cn(
-                            "h-12 w-12 rounded-2xl border backdrop-blur-xl flex items-center justify-center transition-all cursor-pointer shadow-xl",
-                            uiTheme === 'dark' ? "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20" : "bg-black/5 border-black/5 hover:bg-black/10 hover:border-black/10"
+                            "flex-1 border rounded-[32px] shadow-2xl overflow-hidden flex flex-col pointer-events-auto backdrop-blur-3xl p-6 gap-8 transition-all duration-500",
+                            uiTheme === 'dark' ? "bg-[#0a0a0a]/90 border-white/10" : "bg-white/95 border-black/5 shadow-black/5"
                         )}>
-                            <Search className="h-5 w-5 opacity-40" />
+                            {/* Export Header in Sidebar */}
+                            <div className="flex flex-col gap-4">
+                                <Button
+                                    size="lg"
+                                    className={cn(
+                                        "h-14 w-full rounded-2xl font-black uppercase tracking-widest shadow-2xl hover:scale-[1.02] active:scale-95 transition-all border-0",
+                                        uiTheme === 'dark'
+                                            ? "bg-white text-black hover:bg-white/90"
+                                            : "bg-black text-white hover:bg-black/90"
+                                    )}
+                                    onClick={() => handleGenerate()}
+                                >
+                                    Upgrade to Export
+                                </Button>
+                                <div className="flex items-center gap-2 justify-center opacity-40">
+                                    <div className="h-1 w-1 rounded-full bg-current" />
+                                    <span className="text-[9px] font-black uppercase tracking-[0.3em]">Pro 4K Render</span>
+                                    <div className="h-1 w-1 rounded-full bg-current" />
+                                </div>
+                            </div>
+
+                            <Separator className={uiTheme === 'dark' ? "bg-white/10" : "bg-black/10"} />
+
+                            {/* Canvas Controls */}
+                            <div className="space-y-6">
+                                <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em] flex items-center justify-between">
+                                    <span>Canvas Settings</span>
+                                </label>
+
+                                <div className="space-y-5">
+                                    {/* Zoom Control */}
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider opacity-60">
+                                            <span>Zoom Level</span>
+                                            <span className="bg-current/5 px-2 py-0.5 rounded font-mono">{zoom.toFixed(1)}x</span>
+                                        </div>
+                                        <Slider
+                                            value={[zoom]}
+                                            min={4} max={15} step={0.1}
+                                            onValueChange={([val]) => setZoom(val)}
+                                            className="py-1"
+                                        />
+                                    </div>
+
+                                    {/* Tilt Control */}
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider opacity-60">
+                                            <span>Tilt Angle</span>
+                                            <span className="bg-current/5 px-2 py-0.5 rounded font-mono">{Math.round((rotation[0] / Math.PI) * 180)}°</span>
+                                        </div>
+                                        <Slider
+                                            value={[rotation[0]]}
+                                            min={-Math.PI / 3} max={Math.PI / 3} step={0.01}
+                                            onValueChange={([val]) => setRotation([val, rotation[1], rotation[2]])}
+                                            className="py-1"
+                                        />
+                                    </div>
+
+                                    {/* Precision Mode Toggle */}
+                                    <div className="flex items-center justify-between p-3 rounded-xl border border-current/5 bg-current/[0.02]">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider opacity-60 flex items-center gap-2">
+                                            <Zap className="h-3 w-3" /> Precision Mode
+                                        </span>
+                                        <Switch className="scale-75" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <Separator className={uiTheme === 'dark' ? "bg-white/10" : "bg-black/10"} />
+
+                            {/* Base Layout */}
+                            <div className="flex-1 space-y-6">
+                                <div className="p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 space-y-2">
+                                    <div className="flex items-center gap-2 font-bold text-[10px] uppercase tracking-wider">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-yellow-500 animate-pulse" />
+                                        Changing Main Layout?
+                                    </div>
+                                    <p className="text-[9px] opacity-80 leading-relaxed font-medium">
+                                        If you change the main layout all animations will be reset to default transforms.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <label className="text-[10px] uppercase font-black opacity-30 tracking-[0.3em]">Aspect Ratio</label>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        {[
+                                            { label: '16:9', icon: <div className="w-6 h-3.5 border-2 rounded-sm border-current opacity-40" /> },
+                                            { label: '9:16', icon: <div className="w-3.5 h-6 border-2 rounded-sm border-current opacity-40" /> },
+                                            { label: '1:1', icon: <div className="w-4 h-4 border-2 rounded-sm border-current opacity-40" /> },
+                                        ].map((ratio) => (
+                                            <button key={ratio.label} className={cn(
+                                                "aspect-square rounded-xl border flex flex-col items-center justify-center gap-2 transition-all hover:bg-current/5 active:scale-95",
+                                                uiTheme === 'dark' ? "border-white/10" : "border-black/5"
+                                            )}>
+                                                {ratio.icon}
+                                                <span className="text-[9px] font-bold opacity-60">{ratio.label}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    </aside>
 
                     {/* Gizmos */}
                     <div className="absolute bottom-10 right-8 z-30 flex flex-col gap-4">
@@ -923,6 +1387,53 @@ export default function Editor() {
                             <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40">Neural GPU Engine: Active • Zero Latency Mode</span>
                         </div>
                     </div>
+
+                    {/* Center Bottom Controls - Animation Toggle */}
+                    <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3">
+                        {/* Quick Play Button - Only shows if we have keyframes and timeline is closed */}
+                        {keyframes.length > 0 && !isTimelineOpen && (
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        size="lg"
+                                        className={cn(
+                                            "h-14 w-14 rounded-full border-2 transition-all shadow-2xl hover:scale-105 active:scale-95 group flex items-center justify-center p-0",
+                                            uiTheme === 'dark' ? "bg-white text-black border-white/20 hover:bg-white/90" : "bg-black text-white hover:bg-black/90 border-black/10"
+                                        )}
+                                        onClick={() => {
+                                            setIsTimelineOpen(true);
+                                            setAutoPlay(true);
+                                            // Reset autoPlay buffer after opening
+                                            setTimeout(() => setAutoPlay(false), 1000);
+                                        }}
+                                    >
+                                        <Play className="h-5 w-5 fill-current ml-0.5" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top" className="mb-2">Click to Play</TooltipContent>
+                            </Tooltip>
+                        )}
+
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="lg"
+                                    onClick={() => setIsTimelineOpen(!isTimelineOpen)}
+                                    className={cn(
+                                        "h-14 px-8 rounded-[22px] border-2 backdrop-blur-3xl transition-all shadow-2xl hover:scale-105 active:scale-95 group flex items-center gap-3",
+                                        isTimelineOpen
+                                            ? "bg-blue-600 border-blue-500 text-white shadow-blue-500/20"
+                                            : (uiTheme === 'dark' ? "bg-black/60 border-white/5 hover:border-white/20 shadow-black" : "bg-white/90 border-black/5 hover:border-black/20 text-black shadow-black/5")
+                                    )}
+                                >
+                                    <Film className={cn("h-5 w-5", isTimelineOpen ? "animate-pulse" : "opacity-60")} />
+                                    <span className="text-[11px] font-black uppercase tracking-widest">{isTimelineOpen ? "Close Timeline" : "Sequencer"}</span>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" className="mb-2">Toggle Video Sequencer</TooltipContent>
+                        </Tooltip>
+                    </div>
                 </main >
 
                 <AnimatePresence>
@@ -990,6 +1501,35 @@ export default function Editor() {
                     )}
                 </AnimatePresence>
             </div >
+            {/* Video Timeline Layer */}
+
+            {/* Video Timeline Layer */}
+            <AnimatePresence>
+                {isTimelineOpen && (
+                    <motion.div
+                        initial={{ y: 200, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 200, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                        className={cn(
+                            "absolute bottom-0 right-0 z-50",
+                            // If sidebar is open, push timeline to the right to avoid overlap
+                            sidebarOpen ? "left-[420px]" : "left-0",
+                            // Avoid Overlap with Right Sidebar (fixed width 320px + margins)
+                            "right-[360px]"
+                        )}
+                    >
+                        <Timeline
+                            currentState={getCurrentState()}
+                            onApplyState={setEditorState}
+                            uiTheme={uiTheme}
+                            keyframes={keyframes}
+                            setKeyframes={setKeyframes}
+                            autoPlay={autoPlay}
+                        />
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </TooltipProvider >
     );
 }
