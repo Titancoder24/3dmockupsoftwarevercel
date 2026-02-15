@@ -62,7 +62,7 @@ export default function Timeline({ currentState, onApplyState, uiTheme, keyframe
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [isRecording, setIsRecording] = useState(false);
+
 
     const animationFrameRef = useRef<number | null>(null);
     const startTimeRef = useRef<number>(0);
@@ -128,7 +128,6 @@ export default function Timeline({ currentState, onApplyState, uiTheme, keyframe
     const stopPlayback = () => {
         if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
         setIsPlaying(false);
-        setIsRecording(false);
     };
 
     const startPlayback = useCallback(async (record = false) => {
@@ -136,7 +135,6 @@ export default function Timeline({ currentState, onApplyState, uiTheme, keyframe
 
         setIsPlaying(true);
         if (record) {
-            setIsRecording(true);
             try {
                 recorderRef.current?.start(60, 25); // 60 FPS, 25 Mbps
             } catch (e) {

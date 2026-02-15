@@ -244,14 +244,7 @@ interface TabletSpec {
     defaultOrientation: 'portrait' | 'landscape';
 }
 
-const TABLET_SPECS: Record<string, TabletSpec> = {
-    'ipad-pro-13-m4': { size: [4.69, 3.59, 0.085], cornerRadius: 0.25, screenWidth: 4.52, screenHeight: 3.42, bezelWidth: 0.08, edgeStyle: 'flat', hasFaceID: true, hasTouchIDButton: false, cameraEdge: 'landscape-top', defaultOrientation: 'landscape' },
-    'ipad-pro-11-m4': { size: [4.16, 2.96, 0.085], cornerRadius: 0.22, screenWidth: 4.0, screenHeight: 2.78, bezelWidth: 0.08, edgeStyle: 'flat', hasFaceID: true, hasTouchIDButton: false, cameraEdge: 'landscape-top', defaultOrientation: 'landscape' },
-    'ipad-air-13-m3': { size: [4.68, 3.58, 0.10], cornerRadius: 0.25, screenWidth: 4.49, screenHeight: 3.38, bezelWidth: 0.09, edgeStyle: 'flat', hasFaceID: false, hasTouchIDButton: true, cameraEdge: 'landscape-top', defaultOrientation: 'landscape' },
-    'ipad-air-11-m3': { size: [4.13, 2.98, 0.10], cornerRadius: 0.22, screenWidth: 3.93, screenHeight: 2.73, bezelWidth: 0.09, edgeStyle: 'flat', hasFaceID: false, hasTouchIDButton: true, cameraEdge: 'landscape-top', defaultOrientation: 'landscape' },
-    'ipad-10th-gen': { size: [4.14, 2.99, 0.12], cornerRadius: 0.22, screenWidth: 3.90, screenHeight: 2.72, bezelWidth: 0.10, edgeStyle: 'flat', hasFaceID: false, hasTouchIDButton: true, cameraEdge: 'landscape-top', defaultOrientation: 'landscape' },
-    'ipad-mini-7': { size: [3.26, 2.25, 0.105], cornerRadius: 0.20, screenWidth: 3.05, screenHeight: 2.0, bezelWidth: 0.09, edgeStyle: 'flat', hasFaceID: false, hasTouchIDButton: true, cameraEdge: 'portrait-top', defaultOrientation: 'portrait' },
-};
+
 
 // --- Watch Specs ---
 interface WatchSpec {
@@ -270,12 +263,7 @@ interface WatchSpec {
     caseMaterial: 'aluminum' | 'titanium';
 }
 
-const WATCH_SPECS: Record<string, WatchSpec> = {
-    'apple-watch-ultra-2': { caseWidth: 1.32, caseHeight: 1.47, caseDepth: 0.43, cornerRadius: 0.20, screenWidth: 1.08, screenHeight: 1.22, screenCornerRadius: 0.15, bezelWidth: 0.06, hasRaisedRim: true, hasActionButton: true, displayCurve: 'flat', crownSide: 'right', caseMaterial: 'titanium' },
-    'apple-watch-series-10-46': { caseWidth: 1.17, caseHeight: 1.38, caseDepth: 0.29, cornerRadius: 0.25, screenWidth: 1.02, screenHeight: 1.22, screenCornerRadius: 0.20, bezelWidth: 0.04, hasRaisedRim: false, hasActionButton: false, displayCurve: 'curved-edges', crownSide: 'right', caseMaterial: 'aluminum' },
-    'apple-watch-series-10-42': { caseWidth: 1.08, caseHeight: 1.26, caseDepth: 0.29, cornerRadius: 0.22, screenWidth: 0.93, screenHeight: 1.10, screenCornerRadius: 0.18, bezelWidth: 0.04, hasRaisedRim: false, hasActionButton: false, displayCurve: 'curved-edges', crownSide: 'right', caseMaterial: 'aluminum' },
-    'apple-watch-se-3': { caseWidth: 1.13, caseHeight: 1.32, caseDepth: 0.32, cornerRadius: 0.22, screenWidth: 0.95, screenHeight: 1.12, screenCornerRadius: 0.18, bezelWidth: 0.06, hasRaisedRim: false, hasActionButton: false, displayCurve: 'flat', crownSide: 'right', caseMaterial: 'aluminum' },
-};
+
 
 // --- Billboard Specs ---
 interface BillboardSpec {
@@ -292,12 +280,7 @@ interface BillboardSpec {
     emissiveIntensity: number;
 }
 
-const BILLBOARD_SPECS: Record<string, BillboardSpec> = {
-    'highway-billboard': { type: 'highway', displayWidth: 14, displayHeight: 5, frameThickness: 0.15, frameColor: '#555', supportType: 'two-poles', poleHeight: 8, poleRadius: 0.2, isBacklit: false, hasGround: true, emissiveIntensity: 0.3 },
-    'street-poster': { type: 'street-poster', displayWidth: 2, displayHeight: 3, frameThickness: 0.06, frameColor: '#333', supportType: 'single-pole', poleHeight: 2.5, poleRadius: 0.06, isBacklit: true, hasGround: true, emissiveIntensity: 0.5 },
-    'digital-led-billboard': { type: 'digital-led', displayWidth: 12, displayHeight: 4, frameThickness: 0.25, frameColor: '#444', supportType: 'two-poles', poleHeight: 7, poleRadius: 0.2, isBacklit: false, hasGround: true, emissiveIntensity: 0.8 },
-    'pylon-totem': { type: 'pylon-totem', displayWidth: 2.5, displayHeight: 5.8, frameThickness: 0.12, frameColor: '#333', supportType: 'base-mount', poleHeight: 0.5, poleRadius: 0.4, isBacklit: true, hasGround: true, emissiveIntensity: 0.5 },
-};
+
 
 // --- Signage Specs ---
 interface SignageSpec {
@@ -312,12 +295,7 @@ interface SignageSpec {
     hasGround: boolean;
 }
 
-const SIGNAGE_SPECS: Record<string, SignageSpec> = {
-    'shop-front-signage': { type: 'shop-front', displayWidth: 5, displayHeight: 1.3, depth: 0.25, frameColor: '#1a1a1a', mountType: 'wall-top', isLightbox: true, hasWall: true, hasGround: true },
-    'shop-window-display': { type: 'shop-window', displayWidth: 4.5, displayHeight: 2.5, depth: 0.12, frameColor: '#2a2a2a', mountType: 'window', isLightbox: false, hasWall: false, hasGround: true },
-    'a-frame-sign': { type: 'a-frame', displayWidth: 1.0, displayHeight: 1.5, depth: 0.04, frameColor: '#3d3028', mountType: 'ground', isLightbox: false, hasWall: false, hasGround: true },
-    'hanging-blade-sign': { type: 'hanging-blade', displayWidth: 1.0, displayHeight: 0.8, depth: 0.06, frameColor: '#1a1a1a', mountType: 'wall-side', isLightbox: false, hasWall: true, hasGround: false },
-};
+
 
 export const MOCKUP_TYPES = [
     'phone', 'laptop', 'desktop', 'tablet', 'watch', 'billboard', 'signage', 'browser'
@@ -357,7 +335,7 @@ const createNotchShape = (w: number, h: number, r: number) => {
     return s;
 }
 
-const createDynamicIslandShape = (w: number, h: number, r: number) => {
+const createDynamicIslandShape = (w: number, _h: number, r: number) => {
     const s = new THREE.Shape();
     // Use slightly larger radii for smoother pill shape
     s.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false);
@@ -365,7 +343,7 @@ const createDynamicIslandShape = (w: number, h: number, r: number) => {
     return s;
 }
 
-const createPillIslandShape = (w: number, h: number, r: number) => {
+const createPillIslandShape = (w: number, _h: number, r: number) => {
     return createDynamicIslandShape(w, h, r);
 }
 
@@ -932,7 +910,7 @@ const SingleBrowserWindow = ({ spec, mediaUrl, mediaType, isClay, color }: { spe
 };
 
 
-const BrowserContent: React.FC<MockupProps> = ({ id = 'browser-safari-light', color = '#f5f5f7', mediaUrl, mediaType = 'image', isMoving, animationType, isClay, logoUrl }) => {
+const BrowserContent: React.FC<MockupProps> = ({ id = 'browser-safari-light', color = '#f5f5f7', mediaUrl, mediaType = 'image', isMoving, animationType, isClay, _logoUrl }) => {
     const group = useRef<THREE.Group>(null);
 
     const spec = useMemo(() => {

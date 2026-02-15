@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import Scene from "@/components/editor/Scene";
 import { useParams, useNavigate } from "react-router-dom";
 import { ProjectService } from "@/lib/projects";
+import type { Project, TextLayer } from "@/lib/projects";
 import { toast } from "sonner";
 import { saveMedia, getMedia } from "@/lib/db";
 import Timeline from "@/components/editor/Timeline"; // Import Timeline
@@ -87,19 +88,7 @@ const MEDIA_PRESETS = [
     { id: 'video-1', name: 'Tech Loop', url: 'https://cdn.pixabay.com/video/2021/08/21/85805-591461944_tiny.mp4', type: 'video' },
 ];
 
-interface TextLayer {
-    id: string
-    text: string
-    font: string
-    fontSize: number
-    color: string
-    position: [number, number, number]
-    letterSpacing?: number
-    lineHeight?: number
-    textAlign?: 'left' | 'center' | 'right'
-    opacity?: number
-    maxWidth?: number
-}
+
 
 export default function Editor() {
     const [activeTab, setActiveTab] = useState("device");
@@ -139,13 +128,12 @@ export default function Editor() {
     const [fontCategory, setFontCategory] = useState("All");
 
     // Pro Features State
-    const [environmentPreset, setEnvironmentPreset] = useState('city');
-
+    const [environmentPreset, setEnvironmentPreset] = useState<NonNullable<Project['environmentPreset']>>('city');
     const [showReflections, setShowReflections] = useState(false);
     // const [showParticles, setShowParticles] = useState(false); // Replaced by atmosphericEffect
-    const [atmosphericEffect, setAtmosphericEffect] = useState('none');
+    const [atmosphericEffect, setAtmosphericEffect] = useState<NonNullable<Project['atmosphericEffect']>>('none');
     const [showBloom, setShowBloom] = useState(false);
-    const [backgroundType, setBackgroundType] = useState('color');
+    const [backgroundType, setBackgroundType] = useState<NonNullable<Project['backgroundType']>>('color');
 
     const filteredFonts = useMemo(() => {
         return PRO_FONTS.filter(f =>
@@ -1045,7 +1033,7 @@ export default function Editor() {
                                                     {['city', 'studio', 'sunset', 'dawn', 'night', 'warehouse'].map((env) => (
                                                         <button
                                                             key={env}
-                                                            onClick={() => setEnvironmentPreset(env)}
+                                                            onClick={() => setEnvironmentPreset(env as NonNullable<Project['environmentPreset']>)}
                                                             className={cn(
                                                                 "p-4 rounded-xl border transition-all text-left uppercase text-[10px] font-black tracking-widest",
                                                                 environmentPreset === env
@@ -1100,7 +1088,7 @@ export default function Editor() {
                                                             ].map((effect) => (
                                                                 <button
                                                                     key={effect.id}
-                                                                    onClick={() => setAtmosphericEffect(effect.id)}
+                                                                    onClick={() => setAtmosphericEffect(effect.id as NonNullable<Project['atmosphericEffect']>)}
                                                                     className={cn(
                                                                         "p-3 rounded-xl border transition-all text-left flex items-center gap-2",
                                                                         atmosphericEffect === effect.id

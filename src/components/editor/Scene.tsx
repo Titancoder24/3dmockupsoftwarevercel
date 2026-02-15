@@ -1,23 +1,12 @@
 
 import React, { Suspense, useRef, useCallback } from 'react'
 import { Canvas, useThree, useFrame } from '@react-three/fiber'
-import { OrbitControls, Environment, ContactShadows, Text, PivotControls, MeshReflectorMaterial, Sparkles, Stars, Cloud, PerspectiveCamera } from '@react-three/drei'
+import { OrbitControls, Environment, ContactShadows, Text, PivotControls, MeshReflectorMaterial, Sparkles, Stars, Cloud } from '@react-three/drei'
 import { PhoneMockup, LaptopMockup, DesktopMockup, TabletMockup, WatchMockup, BillboardMockup, SignageMockup, BrowserMockup } from './mockups/Models'
 import * as THREE from 'three'
+import type { TextLayer } from '../../lib/projects'
 
-interface TextLayer {
-    id: string
-    text: string
-    font: string
-    fontSize: number
-    color: string
-    position: [number, number, number]
-    letterSpacing?: number
-    lineHeight?: number
-    textAlign?: 'left' | 'center' | 'right'
-    opacity?: number
-    maxWidth?: number
-}
+
 
 interface SceneProps {
     deviceType: 'phone' | 'laptop' | 'desktop' | 'tablet' | 'watch' | 'billboard' | 'signage' | 'browser' | 'custom'
@@ -313,9 +302,9 @@ const SceneContent: React.FC<SceneProps & { sceneGroup: React.RefObject<THREE.Gr
             {atmosphericEffect === 'magic-cyan' && <Sparkles count={120} scale={10} size={6} speed={0.8} opacity={0.7} color="#06b6d4" noise={0.5} />}
             {atmosphericEffect === 'digital-green' && <Sparkles count={300} scale={10} size={2} speed={2} opacity={0.9} color="#22c55e" noise={0} />}
 
-            {atmosphericEffect === 'fog-white' && <Cloud opacity={0.3} speed={0.2} width={10} depth={1.5} segments={20} color="#ffffff" position={[0, -2, -5]} />}
-            {atmosphericEffect === 'fog-red' && <Cloud opacity={0.3} speed={0.2} width={10} depth={1.5} segments={20} color="#ef4444" position={[0, -2, -5]} />}
-            {atmosphericEffect === 'fog-gold' && <Cloud opacity={0.3} speed={0.2} width={10} depth={1.5} segments={20} color="#fbbf24" position={[0, -2, -5]} />}
+            {atmosphericEffect === 'fog-white' && <Cloud opacity={0.3} speed={0.2} segments={20} color="#ffffff" position={[0, -2, -5]} />}
+            {atmosphericEffect === 'fog-red' && <Cloud opacity={0.3} speed={0.2} segments={20} color="#ef4444" position={[0, -2, -5]} />}
+            {atmosphericEffect === 'fog-gold' && <Cloud opacity={0.3} speed={0.2} segments={20} color="#fbbf24" position={[0, -2, -5]} />}
 
             {atmosphericEffect === 'grid-moving' && (
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.01, 0]}>
